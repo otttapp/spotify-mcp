@@ -24,6 +24,7 @@ const EXPECTED_TOOLS = [
 
 let mock;
 const openClients = [];
+const homes = [];
 
 before(async () => {
   mock = await startMock();
@@ -31,10 +32,13 @@ before(async () => {
 after(async () => {
   await Promise.all(openClients.map((c) => c.close().catch(() => undefined)));
   await mock.close();
+  await Promise.all(homes.map((h) => fs.rm(h, { recursive: true, force: true, maxRetries: 5 })));
 });
 
 async function newHome() {
-  return fs.mkdtemp(path.join(os.tmpdir(), 'spotify-mcp-test-'));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'spotify-mcp-test-'));
+  homes.push(home);
+  return home;
 }
 
 function env(home) {
